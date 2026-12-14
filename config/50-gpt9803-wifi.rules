@@ -1,0 +1,20 @@
+// Règle polkit : le compte opérateur (groupe « gpt9803 ») peut rechercher les
+// réseaux Wi-Fi, créer une connexion et l'activer, sans autres droits
+// d'administration. À copier dans /etc/polkit-1/rules.d/ (root:root, 644).
+//
+//   sudo groupadd -f gpt9803
+//   sudo usermod -aG gpt9803 operateur
+polkit.addRule(function (action, subject) {
+    if (!subject.isInGroup("gpt9803")) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var allowed = [
+        "org.freedesktop.NetworkManager.wifi.scan",
+        "org.freedesktop.NetworkManager.network-control",
+        "org.freedesktop.NetworkManager.settings.modify.system"
+    ];
+    if (allowed.indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

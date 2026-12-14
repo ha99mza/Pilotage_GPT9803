@@ -1,0 +1,18 @@
+find_package(Qt6 REQUIRED COMPONENTS Test)
+
+function(gpt_add_test name)
+    qt_add_executable(${name} ${name}.cpp ${ARGN})
+    target_link_libraries(${name} PRIVATE gpt_core gpt_sim Qt6::Test)
+    add_test(NAME ${name} COMMAND ${name})
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endfunction()
+
+gpt_add_test(tst_protocol)
+gpt_add_test(tst_channel)
+gpt_add_test(tst_verdict)
+gpt_add_test(tst_database)
+gpt_add_test(tst_session Bench.h)
+gpt_add_test(tst_profiles Bench.h)
+gpt_add_test(tst_sync)
+gpt_add_test(tst_nmcli)
+target_compile_definitions(tst_profiles PRIVATE GPT_EXAMPLE_INI="${PROJECT_SOURCE_DIR}/config/gpt9803-pilot.example.ini")

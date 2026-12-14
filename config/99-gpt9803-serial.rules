@@ -1,0 +1,13 @@
+# Règle udev d'exemple : empêche ModemManager de sonder les ports du testeur
+# (il occupe le port quelques secondes après branchement) et ajoute un lien
+# fixe /dev/gpt9803. À copier dans /etc/udev/rules.d/ puis :
+#   sudo udevadm control --reload && sudo udevadm trigger
+#
+# Relever les identifiants réels avec : udevadm info -a -n /dev/ttyACM0
+# Les valeurs ci-dessous sont des exemples à remplacer.
+
+# GPT-9803 en USB direct (classe CDC, /dev/ttyACM*)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2184", ENV{ID_MM_DEVICE_IGNORE}="1", GROUP="dialout", MODE="0660", SYMLINK+="gpt9803"
+
+# Adaptateur USB–RS-232 (exemple FTDI)
+#SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ENV{ID_MM_DEVICE_IGNORE}="1", GROUP="dialout", MODE="0660", SYMLINK+="gpt9803-rs232"
